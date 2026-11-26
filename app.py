@@ -9,6 +9,7 @@ import os
 import streamlit as st
 
 import db
+import login_ui
 import seguridad
 from paginas import administracion, datos, decision, demanda, historial, resumen
 from paginas import simulacion as pagina_simulacion
@@ -45,25 +46,23 @@ def _crear_primer_administrador(conn):
 
 
 def _iniciar_sesion(conn):
-    st.markdown(
-        """
-        <style>
-        .stApp {
-            background-color: #06402b;
-        }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
-    st.title("Sistema de apoyo a la decisión · El Bermejeño")
-    st.caption("Despacho de la salida Oruro–Tarija–Bermejo")
     intentos = st.session_state.get("intentos", 0)
+    login_ui.aplicar_estilos()
+    login_ui.barra_superior()
+    login_ui.tarjeta_superior()
     if intentos >= MAX_INTENTOS:
         st.error("Demasiados intentos fallidos. Cierre y vuelva a abrir la página para intentar de nuevo.")
+        login_ui.extras_y_pie()
         return
     with st.form("login"):
-        usuario = st.text_input("Usuario")
-        clave = st.text_input("Contraseña", type="password")
+        login_ui.titulo()
+        login_ui.etiqueta("Usuario o correo corporativo")
+        usuario = st.text_input("Usuario", key="login_usuario", placeholder="operador@busleito.bo",
+                                label_visibility="collapsed")
+        login_ui.etiqueta_clave()
+        clave = st.text_input("Contraseña", type="password", key="login_clave", placeholder="Ingresa tu contraseña",
+                              label_visibility="collapsed")
+        login_ui.fila_extra()
         enviar = st.form_submit_button("Ingresar")
     if enviar:
         datos_usuario = seguridad.autenticar(conn, usuario, clave)
@@ -76,6 +75,7 @@ def _iniciar_sesion(conn):
             st.session_state["intentos"] = 0
             db.registrar_bitacora(conn, datos_usuario["usuario"], "login")
             st.rerun()
+    login_ui.extras_y_pie()
 
 
 def principal():
