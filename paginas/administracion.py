@@ -5,6 +5,7 @@ import streamlit as st
 import db
 import seguridad
 from comun import ETIQUETA_CATEGORIA
+import ui
 
 
 def mostrar(conn, usuario):
@@ -22,7 +23,7 @@ def mostrar(conn, usuario):
 def _parametros(conn, usuario):
     df = pd.read_sql_query("SELECT clave, valor, categoria, fuente, descripcion FROM parametros ORDER BY clave", conn)
     df["categoria"] = df["categoria"].map(ETIQUETA_CATEGORIA)
-    st.dataframe(df, hide_index=True)
+    ui.tabla_expandible(df, "adm_parametros", "Parámetros del modelo", decimales=3)
     st.caption("Los parámetros sintéticos son supuestos del modelo. Cuando existan datos reales "
                "(registro de salidas), reemplácelos aquí y cambie su categoría en la documentación.")
     claves = list(df["clave"])
@@ -37,7 +38,7 @@ def _parametros(conn, usuario):
 
 def _usuarios(conn, usuario):
     us = pd.read_sql_query("SELECT id, usuario, rol, activo, creado FROM usuarios ORDER BY id", conn)
-    st.dataframe(us, hide_index=True)
+    ui.tabla_expandible(us, "adm_usuarios", "Usuarios", decimales=2)
     st.subheader("Crear usuario")
     with st.form("form_usuario"):
         nombre = st.text_input("Usuario")
@@ -53,3 +54,4 @@ def _usuarios(conn, usuario):
             st.error(str(e))
         except Exception:
             st.error("No se pudo crear el usuario (¿ya existe?).")
+

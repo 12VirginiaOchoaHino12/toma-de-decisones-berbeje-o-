@@ -13,6 +13,8 @@ import seguridad
 from paginas import administracion, datos, decision, demanda, historial, resumen
 from paginas import simulacion as pagina_simulacion
 
+import ui
+
 MAX_INTENTOS = 5
 
 PAGINAS = {
@@ -78,6 +80,7 @@ def _iniciar_sesion(conn):
 
 def principal():
     st.set_page_config(page_title="El Bermejeño · SAD", page_icon="🚌", layout="wide")
+    ui.cargar_estilos()
     conn = db.iniciar(db.conectar(os.environ.get("BERMEJENO_DB")))
     try:
         if not seguridad.hay_usuarios(conn):

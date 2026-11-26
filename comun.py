@@ -4,7 +4,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-AZ, NA, GR, VE = "#1F4E79", "#D97B00", "#444444", "#2E7D32"
+AZ, NA, GR, VE = "#0D7A52", "#D98A16", "#3E4942", "#005F3E"
 
 # Texto de los graficos: minimo 8 pt (observacion del docente)
 plt.rcParams.update({"font.family": ["Arial", "Liberation Sans", "DejaVu Sans"], "font.size": 10,

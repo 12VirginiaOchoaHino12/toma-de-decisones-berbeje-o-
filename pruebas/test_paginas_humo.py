@@ -22,7 +22,7 @@ def entorno(monkeypatch, conn_datos):
 
     def cargar(falso):
         monkeypatch.setitem(sys.modules, "streamlit", falso)
-        for nombre in ["comun"] + [f"paginas.{p}" for p in PAGINAS]:
+        for nombre in ["comun", "ui"] + [f"paginas.{p}" for p in PAGINAS]:
             sys.modules.pop(nombre, None)
         return {p: importlib.import_module(f"paginas.{p}") for p in PAGINAS}
 

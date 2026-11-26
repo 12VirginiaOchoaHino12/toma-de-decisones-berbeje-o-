@@ -12,7 +12,7 @@ from streamlit_falso import StreamlitFalso
 def _cargar_app(monkeypatch, falso, ruta_bd):
     monkeypatch.setenv("BERMEJENO_DB", str(ruta_bd))
     monkeypatch.setitem(sys.modules, "streamlit", falso)
-    for nombre in [m for m in sys.modules if m == "app" or m == "comun" or m.startswith("paginas")]:
+    for nombre in [m for m in sys.modules if m == "app" or m == "comun" or m == "ui" or m.startswith("paginas")]:
         sys.modules.pop(nombre, None)
     return importlib.import_module("app")
 

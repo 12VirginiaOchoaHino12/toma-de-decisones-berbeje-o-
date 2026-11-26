@@ -6,6 +6,7 @@ import db
 import recomendacion
 import simulacion
 from comun import AZ, GR, NA, coma, formato_df, nueva_figura
+import ui
 
 COLORES = {"cumplida": "success", "esperar": "warning", "tope": "error"}
 TITULOS = {"cumplida": "Se cumple la condición de salida", "esperar": "Esperar",
@@ -58,17 +59,17 @@ def _resultado(conn, usuario, u):
     st.subheader("Probabilidad según el tiempo que se espere")
     h = res["horizontes"].rename(columns={"minutos": "Minutos más", "probabilidad": "Probabilidad"})
     h["Probabilidad"] = (100 * h["Probabilidad"]).round(1)
-    st.dataframe(h, hide_index=True)
+    ui.tabla_expandible(h, "dec_horizontes", "Probabilidad según el tiempo de espera", decimales=2)
     st.subheader("¿Qué pasaría con otro umbral k?")
     alt = u["alt"].rename(columns={"estado": "Estado", "llegadas_necesarias": "Llegadas necesarias",
                                    "prob_antes_del_tope": "Prob. antes del tope", "espera_esperada": "Espera esperada (min)",
                                    "pasajeros_minuto": "Pasajeros-minuto"})
-    st.dataframe(formato_df(alt), hide_index=True)
+    ui.tabla_expandible(formato_df(alt), "dec_alt", "Otro umbral k", decimales=2)
     st.subheader("Sensibilidad al retraso medio de los ausentes (parámetro sintético)")
     sens = u["sens"].rename(columns={"factor": "Factor", "retraso_medio": "Retraso medio (min)",
                                      "prob_antes_del_tope": "Prob. antes del tope",
                                      "espera_mediana": "Espera mediana (min)", "espera_esperada": "Espera esperada (min)"})
-    st.dataframe(formato_df(sens), hide_index=True)
+    ui.tabla_expandible(formato_df(sens), "dec_sens", "Sensibilidad al retraso medio", decimales=2)
     st.caption("Si el retraso real de los ausentes es distinto del supuesto, la recomendación cambia así. "
                "Al registrar salidas reales, este parámetro se podrá estimar con datos.")
     st.subheader("Guardar esta consulta")
@@ -82,7 +83,7 @@ def _resultado(conn, usuario, u):
     consultas = recomendacion.listar_consultas(conn)
     if not consultas.empty:
         with st.expander("Consultas guardadas"):
-            st.dataframe(formato_df(consultas), hide_index=True)
+            ui.tabla_expandible(formato_df(consultas), "dec_consultas", "Consultas guardadas", decimales=2)
 
 
 def _curva(estado, res, par, k):
@@ -101,3 +102,4 @@ def _curva(estado, res, par, k):
     ax.set_ylim(0, 102)
     fig.tight_layout()
     st.pyplot(fig)
+

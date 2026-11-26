@@ -5,6 +5,7 @@ from scipy import stats
 
 import analisis
 from comun import AZ, GR, NA, coma, formato_df, nueva_figura
+import ui
 
 
 def mostrar(conn, usuario):
@@ -18,7 +19,7 @@ def mostrar(conn, usuario):
                               "Día de la semana y escenarios"])
     with t1:
         st.subheader("Estadística descriptiva")
-        st.dataframe(formato_df(analisis.descriptiva(df)), hide_index=True)
+        ui.tabla_expandible(formato_df(analisis.descriptiva(df)), "dem_desc", "Estadística descriptiva", decimales=2)
         w, p = analisis.normalidad(df["pasajeros_oruro"])
         st.write(f"Pasajeros de Oruro por salida: prueba de Shapiro–Wilk W = {coma(w, 3)}, p = {coma(p, 3)}.")
     with t2:
@@ -59,7 +60,7 @@ def _ocupacion_tipo(df):
 def _distribucion(df):
     st.subheader("Ajuste de distribuciones a los pasajeros de Oruro por salida")
     aj = analisis.ajustar_distribuciones(df["pasajeros_oruro"])
-    st.dataframe(formato_df(aj[["Distribución", "Parámetros", "Valor p (K–S)", "AIC"]], 3), hide_index=True)
+    ui.tabla_expandible(formato_df(aj[["Distribución", "Parámetros", "Valor p (K–S)", "AIC"]], 3), "dem_ajuste", "Ajuste de distribuciones", decimales=3)
     st.caption("Los valores p son aproximados porque los parámetros se estiman con los mismos datos.")
     fila = aj[aj["Distribución"] == "Weibull"].iloc[0]
     x = df["pasajeros_oruro"].values
@@ -80,13 +81,14 @@ def _distribucion(df):
 
 def _dia_escenarios(df):
     st.subheader("Pasajeros de Oruro por día de la semana")
-    st.dataframe(formato_df(analisis.por_dia(df), 1), hide_index=True)
+    ui.tabla_expandible(formato_df(analisis.por_dia(df), 1), "dem_dia", "Pasajeros por día de la semana", decimales=1)
     p = analisis.pruebas_dia(df)
     st.write(f"Kruskal–Wallis entre los siete días: H = {coma(p['H'], 2)}, p = {coma(p['p_H'], 3)}. "
              f"U de Mann–Whitney (lunes a jueves, mediana {coma(p['mediana_lun_jue'])}; viernes a domingo, "
              f"mediana {coma(p['mediana_vie_dom'])}): U = {coma(p['U'], 1)}, p = {coma(p['p_U'], 3)}.")
     st.subheader("Escenarios de demanda")
     esc, p25, p75 = analisis.escenarios_demanda(df)
-    st.dataframe(formato_df(esc, 1), hide_index=True)
+    ui.tabla_expandible(formato_df(esc, 1), "dem_esc", "Escenarios de demanda", decimales=1)
     st.caption(f"Definidos con los percentiles 25 ({coma(p25, 0)}) y 75 ({coma(p75, 0)}) de los pasajeros de Oruro "
                "por salida; son datos reales, no sintéticos.")
+

@@ -9,6 +9,7 @@ import importar
 import registro
 import seguridad
 from comun import formato_df
+import ui
 
 
 def mostrar(conn, usuario):
@@ -43,7 +44,7 @@ def _viajes(conn):
         df = df[df["tipo"] == tipo]
     cols = ["codigo", "fecha", "dia", "ruta", "bus", "hora_impresa", "pasajeros", "pasajeros_oruro", "capacidad",
             "ocupacion", "calidad", "nota"]
-    st.dataframe(formato_df(df[cols]), hide_index=True)
+    ui.tabla_expandible(formato_df(df[cols]), "datos_viajes", "Viajes", decimales=2)
     st.download_button("Descargar CSV", df[cols].to_csv(index=False).encode("utf-8-sig"), file_name="viajes.csv",
                        mime="text/csv")
     st.caption("La hora impresa es la de la hoja de viaje; su significado exacto está por confirmar con la empresa.")
@@ -76,7 +77,7 @@ def _registrar(conn, usuario):
             st.error(str(e))
     reg = registro.listar_registros(conn)
     if not reg.empty:
-        st.dataframe(reg, hide_index=True)
+        ui.tabla_expandible(reg, "datos_registros", "Salidas registradas", decimales=2)
         est = registro.estimaciones_reales(conn)
         st.write(f"Con {est['n']} salidas registradas: demora media {est['demora_media']:.1f} min; "
                  f"ausentes {est['pct_ausentes']:.1f} % de los pasajes.")
@@ -90,12 +91,12 @@ def _calidad(conn):
         st.info("No hay viajes cargados.")
         return
     st.subheader("Calidad de los registros")
-    st.dataframe(analisis.calidad_datos(df), hide_index=True)
+    ui.tabla_expandible(analisis.calidad_datos(df), "datos_calidad", "Calidad de los registros", decimales=2)
     st.markdown("**Registros por revisar** (se importan, pero con la marca *Revisar* y su nota):")
     rev = df[df["calidad"] == "Revisar"][["codigo", "fecha", "ruta", "pasajeros", "nota"]]
-    st.dataframe(rev, hide_index=True)
+    ui.tabla_expandible(rev, "datos_revisar", "Registros por revisar", decimales=2)
     st.markdown("**Hojas por debajo del mínimo** (la mitad de la capacidad):")
-    st.dataframe(analisis.bajo_minimo(df), hide_index=True)
+    ui.tabla_expandible(analisis.bajo_minimo(df), "datos_minimo", "Hojas por debajo del mínimo", decimales=2)
 
 
 def _importar(conn, usuario):
@@ -115,3 +116,4 @@ def _importar(conn, usuario):
                    f"rechazados: {inf['rechazados']} · por revisar: {inf['con_calidad_revisar']}")
         for e in inf["errores"]:
             st.warning(e)
+

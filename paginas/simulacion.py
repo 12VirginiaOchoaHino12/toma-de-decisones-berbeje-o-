@@ -5,6 +5,7 @@ import db
 import simulacion
 from comun import AZ, ETIQUETA_CATEGORIA, GR, coma, formato_df, nueva_figura
 from simulador_despacho import Parametros, Regla
+import ui
 
 ESCENARIOS = {"Todos (Weibull completa)": "todos", "Baja (≤ P25)": "baja", "Habitual": "habitual",
               "Alta (≥ P75)": "alta"}
@@ -99,7 +100,7 @@ def _comparar(conn, usuario, par, k, esc, cap, nrep, semilla):
         "demora_media": "Demora media", "demora_mediana": "Demora mediana", "ocupacion_media": "Ocupación (%)",
         "pct_espero": "% esperó", "pct_sin_minimo": "% sin mínimo", "dif_demora": "Dif. demora",
         "dif_ic_inf": "IC inf.", "dif_ic_sup": "IC sup.", "dif_ocupacion": "Dif. ocupación"}))
-    st.dataframe(mostrar_tabla, hide_index=True)
+    ui.tabla_expandible(mostrar_tabla, "sim_comparar", "Comparación de reglas", decimales=2)
     fig, ax = nueva_figura(6.6, 3.4)
     ax.barh(tabla["Regla"][::-1], tabla["demora_media"][::-1], color=AZ)
     ax.set_xlabel("Demora media simulada (min)")
@@ -138,4 +139,5 @@ def _sensibilidad(par, k, esc, cap, nrep, semilla):
     ax.legend(frameon=False, loc="lower right")
     fig.tight_layout()
     st.pyplot(fig)
-    st.dataframe(formato_df(tabla), hide_index=True)
+    ui.tabla_expandible(formato_df(tabla), "sim_sens", "Sensibilidad de parámetros", decimales=2)
+
