@@ -1,15 +1,15 @@
 """Simulador de eventos discretos del despacho de la salida Oruro-Tarija/Bermejo.
 Tiempo en minutos con origen en la citacion (17:00 = 0). Lista de eventos propia (heapq).
-Datos de entrada: ver Capitulo IV (Tablas 28, 30 y 31). Los parametros de puntualidad de los
+Datos de entrada: ver Capitulo IV (Tablas 27, 29 y 30). Los parametros de puntualidad de los
 pasajeros y el tiempo de cierre son SINTETICOS (no observados) y se calibran en el Capitulo V.
 """
 from dataclasses import dataclass, field
 import heapq, math
 import numpy as np
 BUS_LLEGADA = -30.0          # 16:30, constante (variacion no medida)
-WEIBULL_FORMA, WEIBULL_ESCALA = 1.659, 17.905   # Tabla 28
-P25, P75 = 7, 23             # Tabla 30
-TOTAL_MEDIA, TOTAL_DE = 27.40, 6.15   # pasajes por hoja de viaje (Tabla 26); normalidad no rechazada (p = 0,210)
+WEIBULL_FORMA, WEIBULL_ESCALA = 1.659, 17.905   # Tabla 27
+P25, P75 = 7, 23             # Tabla 29
+TOTAL_MEDIA, TOTAL_DE = 27.40, 6.15   # pasajes por hoja de viaje (Tabla 25); normalidad no rechazada (p = 0,210)
 @dataclass(frozen=True)
 class Regla:
     nombre: str
@@ -27,7 +27,7 @@ PARAMETROS_CALIBRADOS = None
 def minimo(cap):                 # mitad de la capacidad; enteros: 36 -> 18, 49 (24,5) -> 25
     return math.ceil(cap / 2)
 def muestrear_demanda(rng, escenario="todos"):
-    """Pasajes vendidos en Oruro: Weibull redondeada (Tabla 28), acotada por escenario (Tabla 30)."""
+    """Pasajes vendidos en Oruro: Weibull redondeada (Tabla 27), acotada por escenario (Tabla 29)."""
     lo, hi = {"todos": (1, 10**9), "baja": (1, P25), "habitual": (P25 + 1, P75 - 1), "alta": (P75, 10**9)}[escenario]
     while True:
         n = int(round(WEIBULL_ESCALA * rng.weibull(WEIBULL_FORMA)))
@@ -76,8 +76,8 @@ def simular(ent, regla):
     return dict(salida=salida, demora=salida, abordados=abordados, ocupacion=100 * abordados / cap,
                 ausentes_citacion=int(np.sum(ent["llegadas"] > 0)), espero=listo_en is not None and listo_en > 0,
                 sin_minimo=sin_minimo, no_atendida=max(0, l + n - cap))
-# Parametros sinteticos calibrados en el Capitulo V (Tabla 36): objetivo = salidas observadas de 15 a 30 min
-PARAMETROS_CALIBRADOS = Parametros(p_puntual=0.3, mu_tarde=5.0, cierre_min=15.0, cierre_max=20.0, tope=20.0)
+# Parametros sinteticos calibrados en el Capitulo V (Tabla 35): objetivo = salidas observadas de 9 a 30 min
+PARAMETROS_CALIBRADOS = Parametros(p_puntual=0.3, mu_tarde=5.0, cierre_min=10.0, cierre_max=18.0, tope=20.0)
 def correr(regla, escenario="todos", cap=36, nrep=1000, seed0=1000, par=None):
     par = par or PARAMETROS_CALIBRADOS
     return [simular(generar_entradas(seed0 + i, cap, escenario, par), regla) for i in range(nrep)]

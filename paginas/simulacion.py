@@ -77,7 +77,8 @@ def _una_regla(par, k, esc, cap, nrep, semilla):
 def _comparar(conn, usuario, par, k, esc, cap, nrep, semilla):
     st.write("Todas las reglas se evalúan con los **mismos números aleatorios**, así que la diferencia "
              "respecto de la vigente es una diferencia pareada.")
-    predef = simulacion.reglas_predefinidas(k)
+    con_comb = st.checkbox("Incluir combinaciones de k y T (optimización)", value=False)
+    predef = simulacion.reglas_predefinidas(k, incluir_combinaciones=con_comb)
     nombres = [r.nombre for r in predef[1:]]
     elegidas = st.multiselect("Reglas a comparar con la vigente", nombres, default=nombres, key="reglas_sel")
     with st.expander("Agregar una regla propia"):

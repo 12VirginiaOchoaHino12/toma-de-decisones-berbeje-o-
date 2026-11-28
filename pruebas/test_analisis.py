@@ -72,4 +72,4 @@ def test_filtro_solo_ok(conn_datos):
 
 def test_ocupacion_oruro_bermejo(df):
     ob = df[df["tipo_hoja"] == "oruro_bermejo"]
-    assert ob["ocupacion"].mean() == pytest.approx(74.1, abs=0.5)  # Tabla 26 (13 hojas, 36 asientos)
+    assert ob["ocupacion"].mean() == pytest.approx(74.1, abs=0.5)  # Tabla 25 (13 hojas, 36 asientos)

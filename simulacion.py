@@ -39,12 +39,22 @@ def validar_parametros(par):
     return par
 
 
-def reglas_predefinidas(k_vigente=5):
-    """Regla vigente y variantes para comparar (umbral k y espera maxima T)."""
-    return [Regla("Vigente", k_vigente, None),
-            Regla("k = 3", 3, None), Regla("k = 8", 8, None),
-            Regla("T = 10 min", k_vigente, 10.0), Regla("T = 15 min", k_vigente, 15.0),
-            Regla("T = 20 min", k_vigente, 20.0)]
+def reglas_combinadas(k_vigente=5):
+    """Malla de combinaciones (umbral k, espera maxima T) para optimizar la regla de despacho."""
+    return [Regla(f"k = {k} y T = {int(t)} min", k, float(t))
+            for k in (3, 8) for t in (10.0, 15.0, 20.0)]
+
+
+def reglas_predefinidas(k_vigente=5, incluir_combinaciones=False):
+    """Regla vigente y variantes para comparar (umbral k y espera maxima T).
+    Con incluir_combinaciones=True agrega la malla k x T (6 reglas mas)."""
+    reglas = [Regla("Vigente", k_vigente, None),
+              Regla("k = 3", 3, None), Regla("k = 8", 8, None),
+              Regla("T = 10 min", k_vigente, 10.0), Regla("T = 15 min", k_vigente, 15.0),
+              Regla("T = 20 min", k_vigente, 20.0)]
+    if incluir_combinaciones:
+        reglas += reglas_combinadas(k_vigente)
+    return reglas
 
 
 def _ic95(x):

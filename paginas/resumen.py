@@ -92,7 +92,7 @@ def mostrar(conn, usuario):
                         st.write("Sin salidas observadas.")
                     else:
                         ui.tabla_expandible(obs, "demora", "Demora de salida observada", decimales=1)
-                        st.caption("Observación exploratoria de 3 salidas (20 a 23 de octubre de 2026). "
+                        st.caption("Observación del investigador de 9 salidas (fecha exacta de cada una no registrada). "
                                    "No alcanza para probar nada; sirve solo de referencia.")
     with der:
         ui.tarjeta_bus("Salida Oruro–Tarija–Bermejo · citación a las 17:00.")

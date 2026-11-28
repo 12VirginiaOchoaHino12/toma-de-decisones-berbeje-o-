@@ -155,11 +155,11 @@ PARAMETROS_INICIALES = [
      "Se espera si faltan mas de k pasajeros con pasaje"),
     ("p_puntual", 0.3, "sintetico", "Calibrado en el Capitulo V", "Probabilidad de llegar a la citacion o antes"),
     ("mu_tarde", 5.0, "sintetico", "Calibrado en el Capitulo V", "Retraso medio de quien llega tarde (min)"),
-    ("cierre_min", 15.0, "sintetico", "Calibrado en el Capitulo V", "Tiempo minimo de cierre y arranque (min)"),
-    ("cierre_max", 20.0, "sintetico", "Calibrado en el Capitulo V", "Tiempo maximo de cierre y arranque (min)"),
+    ("cierre_min", 10.0, "sintetico", "Calibrado en el Capitulo V", "Tiempo minimo de cierre y arranque (min)"),
+    ("cierre_max", 18.0, "sintetico", "Calibrado en el Capitulo V", "Tiempo maximo de cierre y arranque (min)"),
     ("tope", 20.0, "sintetico", "Calibrado en el Capitulo V", "Espera maxima aceptada sin cumplir el minimo (min)"),
-    ("weibull_forma", 1.659, "historico", "Tabla 28 (45 hojas)", "Forma de la Weibull de pasajeros de Oruro"),
-    ("weibull_escala", 17.905, "historico", "Tabla 28 (45 hojas)", "Escala de la Weibull de pasajeros de Oruro"),
+    ("weibull_forma", 1.659, "historico", "Tabla 27 (45 hojas)", "Forma de la Weibull de pasajeros de Oruro"),
+    ("weibull_escala", 17.905, "historico", "Tabla 27 (45 hojas)", "Escala de la Weibull de pasajeros de Oruro"),
 ]
 
 BUSES_INICIALES = [
@@ -172,8 +172,11 @@ BUSES_INICIALES = [
     (500, 49, "Confirmado por la empresa (49)"),
 ]
 
-# Las 3 salidas de la observacion exploratoria (20 al 23 de octubre de 2026); la fecha exacta de cada una no se registro.
-SALIDAS_OBSERVADAS = [("17:15", 15.0), ("17:24", 24.0), ("17:30", 30.0)]
+# Las 9 salidas observadas por el investigador (hora real de salida; demora = minutos despues de las 17:00).
+# La fecha exacta de cada una no se registro.
+SALIDAS_OBSERVADAS = [("17:15", 15.0), ("17:24", 24.0), ("17:30", 30.0),
+                      ("17:10", 10.0), ("17:12", 12.0), ("17:22", 22.0),
+                      ("17:19", 19.0), ("17:28", 28.0), ("17:09", 9.0)]
 
 
 def conectar(ruta=None):
@@ -197,8 +200,17 @@ def iniciar(conn):
     if conn.execute("SELECT COUNT(*) FROM salidas_observadas").fetchone()[0] == 0:
         conn.executemany(
             "INSERT INTO salidas_observadas (fecha, salida_real, demora_min, nota) VALUES (NULL, ?, ?, ?)",
-            [(h, d, "Observacion exploratoria 20-23/10/2026; fecha exacta no registrada")
+            [(h, d, "Observacion del investigador; fecha exacta no registrada")
              for h, d in SALIDAS_OBSERVADAS])
+
+    # Migracion: bases creadas con el cierre U(15;20) o con solo 3 salidas observadas
+    conn.execute("UPDATE parametros SET valor = 10.0 WHERE clave = 'cierre_min' AND valor = 15.0 AND categoria = 'sintetico'")
+    conn.execute("UPDATE parametros SET valor = 18.0 WHERE clave = 'cierre_max' AND valor = 20.0 AND categoria = 'sintetico'")
+    if conn.execute("SELECT COUNT(*) FROM salidas_observadas").fetchone()[0] == 3:
+        conn.execute("DELETE FROM salidas_observadas WHERE nota LIKE 'Observacion exploratoria%'")
+        conn.executemany(
+            "INSERT INTO salidas_observadas (fecha, salida_real, demora_min, nota) VALUES (NULL, ?, ?, ?)",
+            [(h, d, "Observacion del investigador; fecha exacta no registrada") for h, d in SALIDAS_OBSERVADAS])
     conn.commit()
     return conn
 

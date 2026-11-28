@@ -94,7 +94,27 @@ def test_restricciones_de_integridad(conn):
 
 def test_salidas_observadas_iniciales(conn):
     demoras = [f[0] for f in conn.execute("SELECT demora_min FROM salidas_observadas ORDER BY demora_min")]
-    assert demoras == [15.0, 24.0, 30.0]
+    assert demoras == [9.0, 10.0, 12.0, 15.0, 19.0, 22.0, 24.0, 28.0, 30.0]
+
+
+def test_migracion_cierre_y_salidas_observadas(conn):
+    # Estado viejo: cierre U(15;20) y solo 3 salidas observadas
+    conn.execute("UPDATE parametros SET valor=15.0 WHERE clave='cierre_min'")
+    conn.execute("UPDATE parametros SET valor=20.0 WHERE clave='cierre_max'")
+    conn.execute("DELETE FROM salidas_observadas")
+    conn.executemany(
+        "INSERT INTO salidas_observadas (fecha, salida_real, demora_min, nota) VALUES (NULL, ?, ?, ?)",
+        [("17:15", 15.0, "Observacion exploratoria 20-23/10/2026; fecha exacta no registrada"),
+         ("17:24", 24.0, "Observacion exploratoria 20-23/10/2026; fecha exacta no registrada"),
+         ("17:30", 30.0, "Observacion exploratoria 20-23/10/2026; fecha exacta no registrada")])
+    conn.commit()
+
+    db.iniciar(conn)
+
+    p, _ = db.leer_parametros(conn)
+    assert p["cierre_min"] == 10.0
+    assert p["cierre_max"] == 18.0
+    assert conn.execute("SELECT COUNT(*) FROM salidas_observadas").fetchone()[0] == 9
 
 
 def test_guardar_parametro_desconocido_falla(conn):

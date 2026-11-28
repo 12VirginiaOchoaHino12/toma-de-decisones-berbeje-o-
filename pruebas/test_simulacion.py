@@ -7,7 +7,7 @@ import db
 import simulacion as s
 from simulador_despacho import Parametros, Regla
 
-PAR = Parametros(0.3, 5.0, 15.0, 20.0, 20.0)
+PAR = Parametros(0.3, 5.0, 10.0, 18.0, 20.0)
 
 
 def test_parametros_desde_la_base(conn):
@@ -68,13 +68,13 @@ def test_flota_real_funciona_con_cap_none():
 
 
 def test_sensibilidad_ordena_por_rango_y_tope_no_importa():
-    tabla, base = s.sensibilidad(Regla("Vigente", 5), {"mu_tarde": (3, 10), "cierre_max": (17, 23),
+    tabla, base = s.sensibilidad(Regla("Vigente", 5), {"mu_tarde": (3, 10), "cierre_max": (15, 21),
                                                        "p_puntual": (0.2, 0.4), "tope": (15, 30)},
                                  "todos", None, 1000, 1000, PAR)
     assert list(tabla["rango"]) == sorted(tabla["rango"], reverse=True)
     assert tabla.iloc[0]["Parametro"] == "mu_tarde"       # el mayor efecto (coincide con la Tabla 39)
     assert tabla.set_index("Parametro").loc["tope", "rango"] == pytest.approx(0, abs=0.01)
-    assert base == pytest.approx(20.9, abs=0.3)            # base de la Tabla 39 (flota real, 1500 replicas)
+    assert base == pytest.approx(17.7, abs=0.3)            # base de la Tabla 39 (flota real, 1500 replicas)
 
 
 def test_sensibilidad_rechaza_parametro_desconocido():
@@ -109,3 +109,13 @@ def test_rendimiento_seis_reglas_mil_replicas_en_pocos_segundos():
     t0 = time.perf_counter()
     s.comparar_reglas(s.reglas_predefinidas(5), "todos", 36, 1000, 1000, PAR)
     assert time.perf_counter() - t0 < 10
+
+
+def test_malla_k_t_agrega_seis_reglas():
+    base = s.reglas_predefinidas(5)
+    ampl = s.reglas_predefinidas(5, incluir_combinaciones=True)
+    assert len(base) == 6 and len(ampl) == 12
+    nombres = [r.nombre for r in ampl]
+    assert len(set(nombres)) == 12
+    comb = ampl[6:]
+    assert {(r.umbral, r.espera_max) for r in comb} == {(k, t) for k in (3, 8) for t in (10.0, 15.0, 20.0)}

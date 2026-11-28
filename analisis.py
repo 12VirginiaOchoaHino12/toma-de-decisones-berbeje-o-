@@ -48,7 +48,7 @@ def por_mes(df):
 
 
 def descriptiva(df):
-    """Tabla 26: estadistica descriptiva de las variables con registros."""
+    """Tabla 25: estadistica descriptiva de las variables con registros."""
     def fila(nombre, x):
         x = pd.Series(x).astype(float)
         return dict(Variable=nombre, n=len(x), Media=x.mean(), Mediana=x.median(),
@@ -68,7 +68,7 @@ def normalidad(x):
 
 
 def ajustar_distribuciones(x):
-    """Tabla 28: ajuste de cinco distribuciones; valor p de Kolmogorov-Smirnov y AIC.
+    """Tabla 27: ajuste de cinco distribuciones; valor p de Kolmogorov-Smirnov y AIC.
     Los valores p son aproximados porque los parametros se estiman con los mismos datos."""
     x = np.asarray(x, float)
     candidatas = [
