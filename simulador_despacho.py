@@ -9,7 +9,7 @@ import numpy as np
 BUS_LLEGADA = -30.0          # 16:30, constante (variacion no medida)
 WEIBULL_FORMA, WEIBULL_ESCALA = 1.659, 17.905   # Tabla 27
 P25, P75 = 7, 23             # Tabla 29
-TOTAL_MEDIA, TOTAL_DE = 27.40, 6.15   # pasajes por hoja de viaje (Tabla 25); normalidad no rechazada (p = 0,210)
+O_MEDIA, O_DE, O_MIN, O_MAX = 0.7421, 0.1488, 0.4444, 1.0   # ocupación por hoja de viaje (45 hojas, Shapiro-Wilk p = 0,140)
 @dataclass(frozen=True)
 class Regla:
     nombre: str
@@ -37,7 +37,8 @@ def generar_entradas(seed, cap, escenario, par):
     """Todas las variables aleatorias de un dia; se reutilizan con todas las reglas (numeros comunes)."""
     rng = np.random.default_rng(seed)
     n = muestrear_demanda(rng, escenario)
-    total = int(round(min(40, max(16, rng.normal(TOTAL_MEDIA, TOTAL_DE)))))
+    o = min(O_MAX, max(O_MIN, rng.normal(O_MEDIA, O_DE)))
+    total = int(round(cap * o))
     l = max(0, total - n)      # pasajeros que continuan a bordo desde La Paz
     n = max(0, min(n, cap - l))
     u_punt = rng.random(n); u_t = rng.random(n); u_c = rng.random()

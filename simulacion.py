@@ -41,8 +41,8 @@ def validar_parametros(par):
 
 def reglas_combinadas(k_vigente=5):
     """Malla de combinaciones (umbral k, espera maxima T) para optimizar la regla de despacho."""
-    return [Regla(f"k = {k} y T = {int(t)} min", k, float(t))
-            for k in (3, 8) for t in (10.0, 15.0, 20.0)]
+    return [Regla("k = 3, T = 10", 3, 10.0), Regla("k = 3, T = 15", 3, 15.0), Regla("k = 3, T = 20", 3, 20.0),
+            Regla("k = 8, T = 10", 8, 10.0), Regla("k = 8, T = 15", 8, 15.0), Regla("k = 8, T = 20", 8, 20.0)]
 
 
 def reglas_predefinidas(k_vigente=5, incluir_combinaciones=False):

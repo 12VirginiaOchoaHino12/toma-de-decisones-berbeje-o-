@@ -25,7 +25,7 @@ Luego: menú **Datos → Importar Excel** y cargar `datos/datos_pasajeros_simula
 python -m pytest -q
 ```
 
-Deben pasar todas (100 en el entorno de desarrollo).
+Deben pasar todas (103 en el entorno de desarrollo).
 
 ## Estructura (arquitectura por capas)
 
@@ -34,13 +34,13 @@ Deben pasar todas (100 en el entorno de desarrollo).
 | `db.py` | Datos | Esquema SQLite, parámetros iniciales, consultas parametrizadas |
 | `importar.py` | Datos | Importación y depuración del Excel (reglas R1 a R5) |
 | `registro.py` | Datos | Registro de salidas nuevas y estimaciones con datos reales |
-| `analisis.py` | Lógica | Tablas 26 a 30: descriptiva, ajuste de distribuciones, pruebas |
+| `analisis.py` | Lógica | Tablas 25 a 30: descriptiva, ajuste de distribuciones, pruebas |
 | `simulador_despacho.py` | Lógica | Simulador de eventos discretos (Capítulo V) |
 | `recomendacion.py` | Lógica | Recomendación en vivo: probabilidad exacta de que se cumpla la condición de salida |
 | `simulacion.py` | Lógica | Comparación de reglas con números comunes, IC, sensibilidad, historial |
 | `seguridad.py` | Lógica | Hash PBKDF2, roles y permisos |
 | `app.py`, `paginas/` | Presentación | Dashboard Streamlit |
-| `pruebas/` | Calidad | 100 pruebas pytest |
+| `pruebas/` | Calidad | 103 pruebas pytest |
 | `docs/` | Documentación | Diagramas, diccionario de datos, matriz de validación, guía de capturas |
 
 ## Roles

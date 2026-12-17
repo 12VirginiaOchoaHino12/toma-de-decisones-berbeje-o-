@@ -22,7 +22,7 @@ cursiva y nota debajo, según APA 7.
 | 13 | Simulación · Sensibilidad | Gráfico de tornado |
 | 14 | Historial | Corridas guardadas y detalle |
 | 15 | Administración | Parámetros con su categoría y usuarios |
-| 16 | Terminal | Resultado de `python -m pytest -q` (100 pruebas) |
+| 16 | Terminal | Resultado de `python -m pytest -q` (103 pruebas) |
 
 Para la comparación (captura 12) deje los parámetros por defecto, 1 000 réplicas y semilla 1000, y escriba una
 etiqueta como "Demostración". En el documento presente esa corrida solo como demostración de la funcionalidad:

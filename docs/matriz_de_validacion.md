@@ -3,7 +3,7 @@
 Cada requisito se verifica con pruebas automáticas (`python -m pytest -q`). Los identificadores RF y RNF son
 provisionales: deben alinearse con los del Anexo D del documento antes de la entrega.
 
-Resultado en el entorno de desarrollo (Python 3.13): **100 pruebas aprobadas, 0 fallidas**. Vuelva a ejecutarlas en su
+Resultado en el entorno de desarrollo (Python 3.13): **103 pruebas aprobadas, 0 fallidas**. Vuelva a ejecutarlas en su
 equipo y anote ahí su resultado y la fecha.
 
 | ID | Requisito | Prueba(s) que lo verifican | Resultado |

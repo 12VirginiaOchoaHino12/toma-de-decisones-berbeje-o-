@@ -37,3 +37,13 @@ def test_8_la_salida_no_es_anterior_a_la_citacion_ni_a_la_llegada_del_bus():
             assert r["salida"] >= 0 > BUS_LLEGADA and r["abordados"] <= cap
 def test_9_minimo_segun_capacidad():
     assert minimo(36) == 18 and minimo(49) == 25
+
+
+def test_total_respeta_limites_ocupacion():
+    from simulador_despacho import O_MIN
+    for cap in (36, 49):
+        for s in range(100):
+            e = generar_entradas(s, cap, "todos", PAR)
+            assert e["n"] + e["l"] <= cap
+            if e["l"] > 0:
+                assert e["n"] + e["l"] >= round(cap * O_MIN)

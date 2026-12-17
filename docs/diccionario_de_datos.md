@@ -46,9 +46,9 @@ Restricción: `pasajeros_oruro` no puede superar `pasajeros`.
 | observaciones | texto | Comentario libre |
 | usuario_id | entero, FK usuarios | Quién registró |
 | creado | texto | Fecha y hora del registro |
-
 ## salidas_observadas
-Tres salidas de la observación exploratoria (20 al 23 de octubre de 2026): `salida_real`, `demora_min`, `categoria` (observado), `nota`.
+
+9 salidas del investigador (fecha exacta de cada una no registrada): `salida_real`, `demora_min`, `categoria` (observado), `nota`.
 
 ## parametros
 | Campo | Descripción |
